@@ -1,50 +1,65 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
-import { getHealth } from "@/api/health";
+import { defineAsyncComponent, ref } from "vue";
+import zhCn from "element-plus/es/locale/lang/zh-cn";
+import { Clock, SwitchButton } from "@element-plus/icons-vue";
+import LoginView from "@/features/auth/LoginView.vue";
+import { useAuth } from "@/features/auth/composables/useAuth";
 import PayrollWorkbench from "@/features/payroll/PayrollWorkbench.vue";
 
-const apiStatus = ref<"loading" | "ok" | "offline">("loading");
+const RunHistoryDrawer = defineAsyncComponent(
+  () => import("@/features/payroll/components/RunHistoryDrawer.vue"),
+);
 
-const checkHealth = async () => {
-  apiStatus.value = "loading";
-  try {
-    const res = await getHealth();
-    apiStatus.value = res.status === "ok" ? "ok" : "offline";
-  } catch {
-    apiStatus.value = "offline";
-  }
-};
-
-onMounted(() => {
-  void checkHealth();
-});
+const { user, checking, loggingIn, login, logout } = useAuth();
+const historyOpen = ref(false);
 </script>
 
 <template>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="brand">
-          <span class="sparkle" aria-hidden="true">✦</span>
-          <span class="brand-name">Payroll</span>
+  <el-config-provider :locale="zhCn">
+    <div v-if="checking" class="boot-screen" v-loading="true" />
+
+    <LoginView v-else-if="!user" :loading="loggingIn" @submit="login" />
+
+    <div v-else class="app-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <span class="sparkle sparkle-mark" aria-hidden="true">✦</span>
+            <span class="brand-name">Payroll</span>
+          </div>
+
+          <div class="topbar-right">
+            <button class="nav-pill" type="button" @click="historyOpen = true">
+              <el-icon><Clock /></el-icon>
+              <span>生成记录</span>
+            </button>
+
+            <span class="nav-pill user-pill">
+              <span class="dot" />
+              <span>{{ user.displayName }}</span>
+            </span>
+
+            <button class="nav-pill icon-only" type="button" title="退出登录" @click="logout">
+              <el-icon><SwitchButton /></el-icon>
+            </button>
+          </div>
         </div>
+      </header>
 
-        <button class="status-pill" type="button" @click="checkHealth">
-          <span class="dot" :class="apiStatus" />
-          <span v-if="apiStatus === 'loading'">连接中</span>
-          <span v-else-if="apiStatus === 'ok'">服务正常</span>
-          <span v-else>未连接</span>
-        </button>
-      </div>
-    </header>
+      <main class="main-container">
+        <PayrollWorkbench />
+      </main>
 
-    <main class="main-container">
-      <PayrollWorkbench />
-    </main>
-  </div>
+      <RunHistoryDrawer v-if="historyOpen" v-model="historyOpen" />
+    </div>
+  </el-config-provider>
 </template>
 
 <style scoped lang="scss">
+.boot-screen {
+  min-height: 100vh;
+}
+
 .app-shell {
   min-height: 100vh;
   display: flex;
@@ -77,10 +92,6 @@ onMounted(() => {
 
 .sparkle {
   font-size: 20px;
-  background: linear-gradient(135deg, #1a73e8 0%, #6366f1 55%, #a855f7 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 .brand-name {
@@ -90,11 +101,17 @@ onMounted(() => {
   color: var(--text-primary);
 }
 
-.status-pill {
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
+  gap: 6px;
+  padding: 7px 14px;
   border: none;
   border-radius: 999px;
   background: var(--surface-tonal);
@@ -102,10 +119,24 @@ onMounted(() => {
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: background-color 0.16s ease;
+  transition: background-color 0.16s ease, color 0.16s ease;
 
   &:hover {
     background: var(--surface-hover);
+    color: var(--text-primary);
+  }
+
+  &.user-pill {
+    cursor: default;
+
+    &:hover {
+      background: var(--surface-tonal);
+      color: var(--text-secondary);
+    }
+  }
+
+  &.icon-only {
+    padding: 7px 10px;
   }
 }
 
@@ -113,18 +144,7 @@ onMounted(() => {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-
-  &.loading {
-    background: #9aa0a6;
-  }
-
-  &.ok {
-    background: #1e8e3e;
-  }
-
-  &.offline {
-    background: #ea8600;
-  }
+  background: #1e8e3e;
 }
 
 .main-container {

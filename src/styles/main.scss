@@ -7,7 +7,6 @@
   --text-secondary: #5f6368;
   --text-muted: #80868b;
   --accent-blue: #1a73e8;
-  --border-subtle: rgba(15, 23, 42, 0.06);
 
   --el-color-primary: #1a73e8;
   --el-border-radius-base: 14px;
@@ -30,7 +29,70 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Soft Gemini-style pill inputs & rounded table overrides */
+.sparkle-mark {
+  background: linear-gradient(135deg, #1a73e8 0%, #6366f1 55%, #a855f7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gemini-cta {
+  border: none !important;
+  font-weight: 600 !important;
+  background: linear-gradient(135deg, #1a73e8 0%, #4f46e5 100%) !important;
+  box-shadow: 0 6px 18px rgba(26, 115, 232, 0.22);
+
+  &:hover:not(:disabled) {
+    opacity: 0.94;
+  }
+
+  &.is-disabled {
+    background: #dadce0 !important;
+    box-shadow: none !important;
+  }
+}
+
+.selected-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #174ea6;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(26, 115, 232, 0.12);
+
+  &.compact {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .ok-icon {
+    color: #1e8e3e;
+    flex-shrink: 0;
+  }
+
+  .pill-filename {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .remove-icon {
+    color: var(--text-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+
+    &:hover {
+      color: #d93025;
+    }
+  }
+}
+
 .el-input__wrapper {
   border-radius: 999px !important;
   background-color: var(--surface-tonal) !important;

@@ -34,22 +34,22 @@ const handleChange = (uploadFile: UploadFile) => {
 
     <div class="anchor-upload">
       <el-upload
-      :auto-upload="false"
-      :show-file-list="false"
-      accept=".xlsx"
-      :on-change="handleChange"
-    >
-      <el-button v-if="!file" round type="primary" plain>
-        <el-icon><Upload /></el-icon>
-        <span>选择考勤表 .xlsx</span>
-      </el-button>
-      <div v-else class="selected-pill">
-        <el-icon class="ok-icon"><Check /></el-icon>
-        <span class="pill-filename" :title="file.name">{{ file.name }}</span>
-        <el-icon class="remove-icon" @click.stop="emit('update:file', null)">
-          <Close />
-        </el-icon>
-      </div>
+        :auto-upload="false"
+        :show-file-list="false"
+        accept=".xlsx"
+        :on-change="handleChange"
+      >
+        <el-button v-if="!file" round type="primary" plain>
+          <el-icon><Upload /></el-icon>
+          <span>选择考勤表 .xlsx</span>
+        </el-button>
+        <div v-else class="selected-pill">
+          <el-icon class="ok-icon"><Check /></el-icon>
+          <span class="pill-filename" :title="file.name">{{ file.name }}</span>
+          <el-icon class="remove-icon" @click.stop="emit('update:file', null)">
+            <Close />
+          </el-icon>
+        </div>
       </el-upload>
     </div>
   </div>
@@ -89,41 +89,5 @@ const handleChange = (uploadFile: UploadFile) => {
 
 .anchor-upload {
   margin-top: 16px;
-}
-
-.selected-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #174ea6;
-  font-size: 13px;
-  font-weight: 500;
-  box-shadow: 0 1px 3px rgba(26, 115, 232, 0.12);
-}
-
-.ok-icon {
-  color: #1e8e3e;
-  flex-shrink: 0;
-}
-
-.pill-filename {
-  max-width: 280px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.remove-icon {
-  color: var(--text-muted);
-  cursor: pointer;
-  flex-shrink: 0;
-
-  &:hover {
-    color: #d93025;
-  }
 }
 </style>

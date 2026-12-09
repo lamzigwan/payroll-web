@@ -61,7 +61,7 @@ const handleChange = (key: OptionalSlotKey, uploadFile: UploadFile) => {
             <el-icon><Upload /></el-icon>
             <span>上传 .xlsx</span>
           </el-button>
-          <div v-else class="selected-pill">
+          <div v-else class="selected-pill compact">
             <el-icon class="ok-icon"><Check /></el-icon>
             <span class="pill-filename" :title="files[item.key]!.name">
               {{ files[item.key]!.name }}
@@ -191,42 +191,6 @@ const handleChange = (key: OptionalSlotKey, uploadFile: UploadFile) => {
   &:hover {
     background: #ffffff;
     color: var(--accent-blue);
-  }
-}
-
-.selected-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #174ea6;
-  font-size: 12px;
-  font-weight: 500;
-  box-shadow: 0 1px 3px rgba(26, 115, 232, 0.12);
-}
-
-.ok-icon {
-  color: #1e8e3e;
-  flex-shrink: 0;
-}
-
-.pill-filename {
-  max-width: 170px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.remove-icon {
-  color: var(--text-muted);
-  cursor: pointer;
-  flex-shrink: 0;
-
-  &:hover {
-    color: #d93025;
   }
 }
 </style>

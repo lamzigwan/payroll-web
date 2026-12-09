@@ -63,7 +63,11 @@ export interface FileSummary {
   slot: string;
   label: string;
   fileName: string;
+  fileSize?: number;
+  sha256?: string;
   sheetName: string;
+  headerRow?: number;
+  columnMapping?: Record<string, string>;
   matchedCount: number;
   commentCount: number;
   skippedCount: number;
@@ -74,23 +78,64 @@ export interface ParseWarning {
   fileName: string;
   row?: number;
   employee?: string;
+  rawValue?: string;
   level: "warning" | "error" | "info";
   message: string;
 }
 
+export interface CellTrace {
+  col: string;
+  label: string;
+  sourceFile: string;
+  sheetName: string;
+  row: number;
+  rawValue: string;
+  amount: string;
+  comment?: string;
+  op: "set" | "add";
+}
+
 export interface CalculateResponse {
+  runId?: number;
+  version?: number;
   monthLabel: string;
   sheetName: string;
   payDateHeader: string;
-  baseMode: "new_month" | "keep_existing";
   rows: SalaryRow[];
   totals: TotalsSummary;
   fileSummaries: FileSummary[];
   warnings: ParseWarning[];
 }
 
-export interface ExportRequest {
+export interface RunListItem {
+  id: number;
   monthLabel: string;
+  sheetName: string;
+  version: number;
+  status: "success" | "failed";
+  errorMessage?: string;
+  operatorName: string;
+  clientIp?: string;
+  durationMs: number;
+  headcount: number;
+  commentCount: number;
+  warningCount: number;
+  fileCount: number;
+  grossPay: string;
+  netPay: string;
+  actualTransfer: string;
+  createdAt: string;
+}
+
+export interface RunDetail extends RunListItem {
+  payDateHeader: string;
+  totals: TotalsSummary;
+  fileSummaries: FileSummary[];
+  warnings: ParseWarning[];
+  traces: Record<string, CellTrace[]>;
+}
+
+export interface ExportRequest {
   sheetName: string;
   payDateHeader: string;
   commentAuthor?: string;
@@ -108,12 +153,3 @@ export type SubtableSlotKey =
   | "housing"
   | "tax"
   | "other";
-
-export interface SubtableSlotMeta {
-  key: SubtableSlotKey;
-  title: string;
-  targetCols: string;
-  group: "core" | "deduction";
-  supportsComment: boolean;
-  hint: string;
-}

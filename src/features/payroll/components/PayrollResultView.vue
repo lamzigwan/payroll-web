@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 import { Download, Search, WarningFilled } from "@element-plus/icons-vue";
 import type { CalculateResponse, SalaryRow } from "@/api/payroll/model";
-import { fmtDisplayMoney } from "@/utils/salaryCalc";
+import { fmtCellMoney, fmtTotalMoney } from "@/utils/format";
 import { PREVIEW_COLUMNS } from "../constants";
 
 const props = defineProps<{
@@ -17,9 +17,12 @@ const emit = defineEmits<{
 const searchKeyword = ref("");
 const onlyWithComments = ref(false);
 
+const warnings = computed(() => props.result.warnings ?? []);
+
 const filteredRows = computed(() => {
+  const rows = props.result.rows ?? [];
   const kw = searchKeyword.value.trim().toLowerCase();
-  return props.result.rows.filter((r) => {
+  return rows.filter((r) => {
     if (onlyWithComments.value) {
       const has = r.comments && Object.values(r.comments).some((v) => v && v.trim().length > 0);
       if (!has) return false;
@@ -33,12 +36,10 @@ const filteredRows = computed(() => {
   });
 });
 
-const cellComment = (row: SalaryRow, col: string) => row.comments?.[col]?.trim() ?? "";
-
 const formatCellValue = (row: SalaryRow, field: keyof SalaryRow, isDays?: boolean) => {
   const raw = row[field] as string;
   if (isDays) return raw === "0" ? "-" : raw;
-  return fmtDisplayMoney(raw);
+  return fmtCellMoney(raw);
 };
 </script>
 
@@ -51,19 +52,19 @@ const formatCellValue = (row: SalaryRow, field: keyof SalaryRow, isDays?: boolea
       </div>
       <div class="metric">
         <span class="metric-label">应付工资（税前）</span>
-        <strong class="metric-val">¥ {{ fmtDisplayMoney(result.totals.grossPay) }}</strong>
+        <strong class="metric-val">¥ {{ fmtTotalMoney(result.totals.grossPay) }}</strong>
       </div>
       <div class="metric">
         <span class="metric-label">实发当月（税后）</span>
-        <strong class="metric-val">¥ {{ fmtDisplayMoney(result.totals.netPay) }}</strong>
+        <strong class="metric-val">¥ {{ fmtTotalMoney(result.totals.netPay) }}</strong>
       </div>
       <div class="metric">
         <span class="metric-label">现金已支付</span>
-        <strong class="metric-val">¥ {{ fmtDisplayMoney(result.totals.cashPaid) }}</strong>
+        <strong class="metric-val">¥ {{ fmtTotalMoney(result.totals.cashPaid) }}</strong>
       </div>
       <div class="metric primary-metric">
         <span class="metric-label">{{ result.payDateHeader }}</span>
-        <strong class="metric-val">¥ {{ fmtDisplayMoney(result.totals.actualTransfer) }}</strong>
+        <strong class="metric-val">¥ {{ fmtTotalMoney(result.totals.actualTransfer) }}</strong>
       </div>
       <div class="metric">
         <span class="metric-label">自动批注</span>
@@ -71,16 +72,16 @@ const formatCellValue = (row: SalaryRow, field: keyof SalaryRow, isDays?: boolea
       </div>
     </div>
 
-    <el-collapse v-if="result.warnings.length > 0" class="warning-drawer">
+    <el-collapse v-if="warnings.length > 0" class="warning-drawer">
       <el-collapse-item name="warn">
         <template #title>
           <span class="warn-head">
             <el-icon><WarningFilled /></el-icon>
-            发现 {{ result.warnings.length }} 条匹配提醒（点击展开）
+            发现 {{ warnings.length }} 条匹配提醒（点击展开）
           </span>
         </template>
         <div class="warn-list">
-          <div v-for="(w, i) in result.warnings" :key="i" class="warn-row">
+          <div v-for="(w, i) in warnings" :key="i" class="warn-row">
             <el-tag round size="small" :type="w.level === 'error' ? 'danger' : 'warning'">
               {{ w.fileName }}
             </el-tag>
@@ -107,7 +108,7 @@ const formatCellValue = (row: SalaryRow, field: keyof SalaryRow, isDays?: boolea
         round
         size="large"
         type="primary"
-        class="export-cta"
+        class="export-cta gemini-cta"
         :loading="exporting"
         @click="emit('export')"
       >
@@ -131,8 +132,8 @@ const formatCellValue = (row: SalaryRow, field: keyof SalaryRow, isDays?: boolea
         >
           <template #default="{ row }">
             <el-tooltip
-              v-if="cellComment(row, col.col)"
-              :content="cellComment(row, col.col)"
+              v-if="row.comments?.[col.col]"
+              :content="row.comments[col.col]"
               placement="top"
             >
               <span class="cell-num has-comment">
@@ -147,17 +148,17 @@ const formatCellValue = (row: SalaryRow, field: keyof SalaryRow, isDays?: boolea
 
         <el-table-column label="应付工资" width="112" align="right" fixed="right">
           <template #default="{ row }">
-            <span class="cell-strong">{{ fmtDisplayMoney(row.grossPay) }}</span>
+            <span class="cell-strong">{{ fmtCellMoney(row.grossPay) }}</span>
           </template>
         </el-table-column>
         <el-table-column label="实发当月" width="112" align="right" fixed="right">
           <template #default="{ row }">
-            <span class="cell-strong">{{ fmtDisplayMoney(row.netPay) }}</span>
+            <span class="cell-strong">{{ fmtCellMoney(row.netPay) }}</span>
           </template>
         </el-table-column>
         <el-table-column :label="result.payDateHeader" width="122" align="right" fixed="right">
           <template #default="{ row }">
-            <span class="cell-primary">{{ fmtDisplayMoney(row.actualTransfer) }}</span>
+            <span class="cell-primary">{{ fmtCellMoney(row.actualTransfer) }}</span>
           </template>
         </el-table-column>
       </el-table>
@@ -275,15 +276,7 @@ const formatCellValue = (row: SalaryRow, field: keyof SalaryRow, isDays?: boolea
 }
 
 .export-cta {
-  border: none;
   padding: 12px 26px;
-  font-weight: 600;
-  background: linear-gradient(135deg, #1a73e8 0%, #4f46e5 100%);
-  box-shadow: 0 6px 18px rgba(26, 115, 232, 0.22);
-
-  &:hover:not(:disabled) {
-    opacity: 0.94;
-  }
 }
 
 .table-shell {

@@ -15,6 +15,7 @@ const {
   result,
   showUploadPanel,
   uploadedOptionalCount,
+  setAttendanceFile,
   setSlotFile,
   clearAll,
   downloadTemplate,
@@ -45,7 +46,8 @@ const {
 
     <section v-show="showUploadPanel" class="upload-flow">
       <AttendanceUploadCard
-        v-model:file="attendanceFile"
+        :file="attendanceFile"
+        @update:file="setAttendanceFile"
         @download-template="downloadTemplate('attendance')"
       />
 
@@ -80,7 +82,7 @@ const {
             round
             size="large"
             type="primary"
-            class="gemini-cta"
+            class="calc-cta gemini-cta"
             :loading="calculating"
             :disabled="!attendanceFile"
             @click="runCalculate"
@@ -94,7 +96,7 @@ const {
     <div v-if="result && !showUploadPanel" class="reopen-bar">
       <div class="reopen-meta">
         <el-tag
-          v-for="fs in result.fileSummaries"
+          v-for="fs in result.fileSummaries ?? []"
           :key="fs.slot + fs.fileName"
           round
           size="small"
@@ -179,21 +181,8 @@ const {
   gap: 10px;
 }
 
-.gemini-cta {
-  border: none;
+.calc-cta {
   padding: 12px 28px;
-  font-weight: 600;
-  background: linear-gradient(135deg, #1a73e8 0%, #4f46e5 100%);
-  box-shadow: 0 6px 18px rgba(26, 115, 232, 0.22);
-
-  &:hover:not(:disabled) {
-    opacity: 0.94;
-  }
-
-  &.is-disabled {
-    background: #dadce0;
-    box-shadow: none;
-  }
 }
 
 .reopen-bar {
