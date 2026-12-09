@@ -7,7 +7,6 @@ import type { OptionalSlotKey } from "../constants";
 export function usePayroll() {
   const attendanceFile = ref<File | null>(null);
   const monthLabel = ref("");
-  const payDateHeader = ref("");
 
   const slotFiles = reactive<Record<OptionalSlotKey, File | null>>({
     performance: null,
@@ -58,7 +57,6 @@ export function usePayroll() {
       const formData = new FormData();
       formData.append("attendance", attendanceFile.value);
       if (monthLabel.value.trim()) formData.append("monthLabel", monthLabel.value.trim());
-      if (payDateHeader.value.trim()) formData.append("payDateHeader", payDateHeader.value.trim());
 
       for (const [slot, file] of Object.entries(slotFiles)) {
         if (file) {
@@ -99,7 +97,6 @@ export function usePayroll() {
   return {
     attendanceFile,
     monthLabel,
-    payDateHeader,
     slotFiles,
     calculating,
     exporting,

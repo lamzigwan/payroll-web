@@ -9,7 +9,6 @@ import { CORE_SLOTS, DEDUCTION_SLOTS } from "./constants";
 const {
   attendanceFile,
   monthLabel,
-  payDateHeader,
   slotFiles,
   calculating,
   exporting,
@@ -31,18 +30,27 @@ const {
       <p class="hero-sub">
         上传考勤表与分表即可自动核算工资并写入批注，分表最后一列有内容即自动生成 Excel 批注
       </p>
+      <div class="month-picker-wrap">
+        <el-date-picker
+          v-model="monthLabel"
+          type="month"
+          format="YYYY年M月"
+          value-format="YYYY年M月"
+          placeholder="选择核算月份"
+          :editable="false"
+          clearable
+        />
+      </div>
     </section>
 
     <section v-show="showUploadPanel" class="upload-flow">
       <AttendanceUploadCard
         v-model:file="attendanceFile"
-        v-model:month-label="monthLabel"
-        v-model:pay-date-header="payDateHeader"
         @download-template="downloadTemplate('attendance')"
       />
 
       <SubtableSlotGrid
-        label="核心分表（按需上传）"
+        label="分表"
         :slots="CORE_SLOTS"
         :files="slotFiles"
         :columns="3"
@@ -51,7 +59,7 @@ const {
       />
 
       <SubtableSlotGrid
-        label="代扣三表与可选补充（自动转负扣除）"
+        label="代扣三表"
         :slots="DEDUCTION_SLOTS"
         :files="slotFiles"
         :columns="4"
@@ -137,6 +145,12 @@ const {
   margin: 0;
   font-size: 14px;
   color: var(--text-secondary);
+}
+
+.month-picker-wrap {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
 }
 
 .upload-flow {

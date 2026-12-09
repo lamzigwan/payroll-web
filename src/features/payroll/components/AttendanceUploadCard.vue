@@ -4,14 +4,10 @@ import { Check, Close, Download, Upload } from "@element-plus/icons-vue";
 
 defineProps<{
   file: File | null;
-  monthLabel: string;
-  payDateHeader: string;
 }>();
 
 const emit = defineEmits<{
   "update:file": [file: File | null];
-  "update:monthLabel": [value: string];
-  "update:payDateHeader": [value: string];
   "download-template": [];
 }>();
 
@@ -27,8 +23,8 @@ const handleChange = (uploadFile: UploadFile) => {
     <div class="block-head">
       <div class="block-title-wrap">
         <span class="block-title">考勤表</span>
-        <el-tag round size="small" type="primary" effect="light">必填 · 含花名册与底薪</el-tag>
-        <el-tag round size="small" type="info" effect="plain">支持批注</el-tag>
+        <el-tag round size="small" type="primary" effect="light">必填</el-tag>
+        <el-tag round size="small" type="info" effect="plain">批注</el-tag>
       </div>
       <el-button text round size="small" @click="emit('download-template')">
         <el-icon><Download /></el-icon>
@@ -36,46 +32,25 @@ const handleChange = (uploadFile: UploadFile) => {
       </el-button>
     </div>
 
-    <p class="block-desc">
-      包含员工姓名、部门、基本/岗位工资、应出勤与缺勤天数（以及固定补贴）；最后一列写请假说明将自动转为批注。
-    </p>
-
-    <div class="anchor-controls">
+    <div class="anchor-upload">
       <el-upload
-        :auto-upload="false"
-        :show-file-list="false"
-        accept=".xlsx"
-        :on-change="handleChange"
-      >
-        <el-button v-if="!file" round type="primary" plain>
-          <el-icon><Upload /></el-icon>
-          <span>选择考勤表 .xlsx</span>
-        </el-button>
-        <div v-else class="selected-pill">
-          <el-icon class="ok-icon"><Check /></el-icon>
-          <span class="pill-filename" :title="file.name">{{ file.name }}</span>
-          <el-icon class="remove-icon" @click.stop="emit('update:file', null)">
-            <Close />
-          </el-icon>
-        </div>
-      </el-upload>
-
-      <div class="meta-inputs">
-        <el-input
-          :model-value="monthLabel"
-          placeholder="月份，如 2026年11月（可选）"
-          clearable
-          class="meta-input"
-          @update:model-value="emit('update:monthLabel', $event)"
-        />
-        <el-input
-          :model-value="payDateHeader"
-          placeholder="发放日期列标题，如 12月10日实际发放（可选）"
-          clearable
-          class="meta-input"
-          @update:model-value="emit('update:payDateHeader', $event)"
-        />
+      :auto-upload="false"
+      :show-file-list="false"
+      accept=".xlsx"
+      :on-change="handleChange"
+    >
+      <el-button v-if="!file" round type="primary" plain>
+        <el-icon><Upload /></el-icon>
+        <span>选择考勤表 .xlsx</span>
+      </el-button>
+      <div v-else class="selected-pill">
+        <el-icon class="ok-icon"><Check /></el-icon>
+        <span class="pill-filename" :title="file.name">{{ file.name }}</span>
+        <el-icon class="remove-icon" @click.stop="emit('update:file', null)">
+          <Close />
+        </el-icon>
       </div>
+      </el-upload>
     </div>
   </div>
 </template>
@@ -112,36 +87,8 @@ const handleChange = (uploadFile: UploadFile) => {
   color: var(--text-primary);
 }
 
-.block-desc {
-  margin: 8px 0 18px;
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
-.anchor-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
-.meta-inputs {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  flex: 1;
-  justify-content: flex-end;
-}
-
-.meta-input {
-  width: 240px;
-
-  :deep(.el-input__wrapper) {
-    background-color: #ffffff !important;
-  }
+.anchor-upload {
+  margin-top: 16px;
 }
 
 .selected-pill {
@@ -164,7 +111,7 @@ const handleChange = (uploadFile: UploadFile) => {
 }
 
 .pill-filename {
-  max-width: 220px;
+  max-width: 280px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

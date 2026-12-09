@@ -50,8 +50,6 @@ const handleChange = (key: OptionalSlotKey, uploadFile: UploadFile) => {
           </el-button>
         </div>
 
-        <p class="tile-desc">{{ item.desc }}</p>
-
         <el-upload
           class="tile-upload"
           :auto-upload="false"
@@ -150,12 +148,16 @@ const handleChange = (key: OptionalSlotKey, uploadFile: UploadFile) => {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
 }
 
 .tile-name {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .comment-dot {
@@ -165,23 +167,19 @@ const handleChange = (key: OptionalSlotKey, uploadFile: UploadFile) => {
   color: var(--accent-blue);
   font-size: 11px;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .tpl-btn {
   color: var(--text-secondary);
   padding: 4px 8px;
-}
-
-.tile-desc {
-  margin: 0;
-  font-size: 12px;
-  color: var(--text-secondary);
-  line-height: 1.45;
-  flex: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .tile-upload {
-  margin-top: 6px;
+  margin-top: 12px;
 }
 
 .pick-btn {
