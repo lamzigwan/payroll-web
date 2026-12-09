@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://your-payroll-api.vercel.app/api/:path*"
+      "destination": "https://payroll-api.lamzigwan.online/api/:path*"
     }
   ]
 }
