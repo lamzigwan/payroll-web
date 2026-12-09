@@ -25,26 +25,16 @@ onMounted(() => {
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
-          <div class="logo">P</div>
-          <div>
-            <h1>Payroll 工资表工作台</h1>
-            <span class="subtitle">月度工资表自动核算 · 公式与 Excel 批注一键生成</span>
-          </div>
+          <span class="sparkle" aria-hidden="true">✦</span>
+          <span class="brand-name">Payroll</span>
         </div>
 
-        <div class="topbar-right">
-          <div class="module-tabs">
-            <span class="tab active">月度工资表</span>
-            <span class="tab disabled" title="后续按需求接入">汇总与制单（待接入）</span>
-          </div>
-
-          <div class="health-pill" @click="checkHealth" title="点击重新检测后端连通状态">
-            <span class="dot" :class="apiStatus" />
-            <span v-if="apiStatus === 'loading'">检测服务中</span>
-            <span v-else-if="apiStatus === 'ok'">服务在线</span>
-            <span v-else>后端离线</span>
-          </div>
-        </div>
+        <button class="status-pill" type="button" @click="checkHealth">
+          <span class="dot" :class="apiStatus" />
+          <span v-if="apiStatus === 'loading'">连接中</span>
+          <span v-else-if="apiStatus === 'ok'">服务正常</span>
+          <span v-else>未连接</span>
+        </button>
       </div>
     </header>
 
@@ -59,129 +49,89 @@ onMounted(() => {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: var(--bg-canvas);
 }
 
 .topbar {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid #e5e7eb;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
 }
 
 .topbar-inner {
-  max-width: 1440px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 16px 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
 }
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  h1 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    color: #111827;
-  }
-
-  .subtitle {
-    display: block;
-    font-size: 12px;
-    color: #6b7280;
-  }
-}
-
-.logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
-  color: #fff;
-  font-size: 18px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.module-tabs {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px;
-  border-radius: 9px;
-  background: #f1f5f9;
-
-  .tab {
-    padding: 5px 12px;
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #475569;
-
-    &.active {
-      background: #ffffff;
-      color: #1d4ed8;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-    }
-
-    &.disabled {
-      color: #94a3b8;
-      cursor: not-allowed;
-    }
-  }
-}
-
-.health-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
+  gap: 8px;
+}
+
+.sparkle {
+  font-size: 20px;
+  background: linear-gradient(135deg, #1a73e8 0%, #6366f1 55%, #a855f7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-name {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border: none;
   border-radius: 999px;
-  border: 1px solid #e5e7eb;
-  background: #ffffff;
+  background: var(--surface-tonal);
   font-size: 12px;
-  color: #374151;
+  font-weight: 500;
+  color: var(--text-secondary);
   cursor: pointer;
+  transition: background-color 0.16s ease;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
 
   &.loading {
-    background: #9ca3af;
+    background: #9aa0a6;
   }
 
   &.ok {
-    background: #10b981;
+    background: #1e8e3e;
   }
 
   &.offline {
-    background: #f59e0b;
+    background: #ea8600;
   }
 }
 
 .main-container {
   flex: 1;
   width: 100%;
-  max-width: 1440px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 20px 24px 40px;
+  padding: 12px 28px 64px;
 }
 </style>
